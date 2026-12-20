@@ -8,13 +8,13 @@ A Roblox launcher for Linux, written in Rust (egui). It manages FastFlags and th
 You need [Sober](https://flathub.org/apps/org.vinegarhq.Sober), `git` and Rust (`cargo`, from https://rustup.rs).
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/OWNER/trix/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/knsumed/trix/main/install.sh | bash
 ```
 
 Or by hand:
 
 ```sh
-git clone https://github.com/OWNER/trix.git && cd trix && ./install.sh
+git clone https://github.com/knsumed/trix.git && cd trix && ./install.sh
 ```
 
 Run `trix` or open **Trix** from your app menu. Trix checks for new commits at startup. To update, run `install.sh` again.

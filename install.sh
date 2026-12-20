@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Trix installer: clones (or updates) the repo, builds it, puts `trix` in ~/.local/bin.
-# Usage: curl -fsSL https://raw.githubusercontent.com/OWNER/trix/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/knsumed/trix/main/install.sh | bash
 set -euo pipefail
-REPO="${TRIX_REPO:-https://github.com/OWNER/trix.git}"
+REPO="${TRIX_REPO:-https://github.com/knsumed/trix.git}"
 DIR="${XDG_DATA_HOME:-$HOME/.local/share}/trix"
 
 for cmd in git cargo; do
