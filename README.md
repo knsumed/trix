@@ -5,17 +5,16 @@ A Roblox launcher for Linux, written in Rust (egui). It manages FastFlags and th
 
 ## Install
 
-You need [Sober](https://flathub.org/apps/org.vinegarhq.Sober), `git` and Rust (`cargo`, from https://rustup.rs).
-
 ```sh
 curl -fsSL https://raw.githubusercontent.com/knsumed/trix/main/install.sh | bash
 ```
 
-Or by hand:
+The installer sets up everything it needs:
+- system packages (git, gcc, curl, flatpak, X11/GL libraries) through apt, dnf, pacman or zypper. It asks for your sudo password only if something is missing.
+- Rust via rustup (per-user)
+- [Sober](https://flathub.org/apps/org.vinegarhq.Sober) from Flathub (per-user)
 
-```sh
-git clone https://github.com/knsumed/trix.git && cd trix && ./install.sh
-```
+Then it builds Trix. The first build takes a few minutes.
 
 Run `trix` or open **Trix** from your app menu. Trix checks for new commits at startup. To update, run `install.sh` again.
 
