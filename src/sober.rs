@@ -15,12 +15,45 @@ pub fn basic_settings_path() -> PathBuf {
     home().join(".var/app/org.vinegarhq.Sober/data/sober/appData/GlobalBasicSettings_13.xml")
 }
 
-/// Replace `fflags` and `graphics_optimization_mode` in Sober's config, keep every other key.
+/// Sober's config.json is JSON with comments (it starts with a `// !!!` warning). Blank out
+/// `//` and `/* */` comments outside strings so serde_json can read it.
+fn strip_comments(s: &str) -> String {
+    let (mut out, mut chars) = (String::with_capacity(s.len()), s.chars().peekable());
+    let (mut in_str, mut esc) = (false, false);
+    while let Some(c) = chars.next() {
+        if in_str {
+            out.push(c);
+            if esc { esc = false } else if c == '\\' { esc = true } else if c == '"' { in_str = false }
+            continue;
+        }
+        match (c, chars.peek()) {
+            ('"', _) => { in_str = true; out.push(c) }
+            ('/', Some('/')) => while chars.next_if(|&n| n != '\n').is_some() {},
+            ('/', Some('*')) => {
+                chars.next();
+                let mut prev = ' ';
+                for n in chars.by_ref() {
+                    if prev == '*' && n == '/' { break }
+                    prev = n;
+                }
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Replace `fflags` and `graphics_optimization_mode` in Sober's config, keep every other key
+/// and the comment header above the JSON.
 pub fn merge_config(existing: Option<&str>, flags: &[(&str, Val)], mode: &str) -> Result<String, String> {
-    let mut root: Map<String, Value> = match existing {
-        Some(s) if !s.trim().is_empty() => serde_json::from_str(s)
-            .map_err(|e| format!("Sober config.json is not valid JSON, not touching it: {e}"))?,
-        _ => Map::new(),
+    let existing = existing.unwrap_or("").trim_start_matches('\u{feff}');
+    let header = existing.find('{').map_or("", |i| &existing[..i]);
+    let header = if strip_comments(header).trim().is_empty() { header } else { "" };
+    let clean = strip_comments(existing);
+    let mut root: Map<String, Value> = if clean.trim().is_empty() {
+        Map::new()
+    } else {
+        serde_json::from_str(&clean).map_err(|e| format!("Sober config.json is not valid JSON, not touching it ({e}). If it is corrupted, delete it: Sober recreates it on next start."))?
     };
     let fflags: Map<String, Value> = flags
         .iter()
@@ -28,7 +61,7 @@ pub fn merge_config(existing: Option<&str>, flags: &[(&str, Val)], mode: &str) -
         .collect();
     root.insert("fflags".into(), Value::Object(fflags));
     root.insert("graphics_optimization_mode".into(), Value::from(mode));
-    serde_json::to_string_pretty(&root).map_err(|e| e.to_string())
+    Ok(format!("{header}{}", serde_json::to_string_pretty(&root).map_err(|e| e.to_string())?))
 }
 
 /// Set `<int name="FramerateCap">N</int>`. None if the tag is missing.
@@ -101,6 +134,16 @@ mod tests {
     fn merge_refuses_broken_json() {
         assert!(merge_config(Some("{nope"), &[], "balanced").is_err());
         assert!(merge_config(None, &[], "balanced").is_ok());
+    }
+
+    #[test]
+    fn merge_reads_sober_comments_and_keeps_header() {
+        let old = "\u{feff}// !!! WARNING: read the docs before editing !!!\n// second line\n{\n  \"url\": \"https://x.y/a//b\", // trailing\n  /* block */ \"close_on_leave\": true\n}\n";
+        let out = merge_config(Some(old), &[], "balanced").unwrap();
+        assert!(out.starts_with("// !!! WARNING: read the docs before editing !!!\n// second line\n{"));
+        let v: Value = serde_json::from_str(&strip_comments(&out)).unwrap();
+        assert_eq!(v["url"], "https://x.y/a//b");
+        assert_eq!(v["close_on_leave"], true);
     }
 
     #[test]
