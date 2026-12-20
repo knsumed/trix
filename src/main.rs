@@ -237,7 +237,9 @@ impl eframe::App for App {
 
 fn main() -> eframe::Result {
     let opts = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([560.0, 720.0]).with_app_id("trix"),
+        viewport: egui::ViewportBuilder::default().with_inner_size([560.0, 720.0])
+            .with_app_id("trix")
+            .with_icon(eframe::icon_data::from_png_bytes(include_bytes!("../assets/trix.png")).expect("bundled icon is a valid PNG")),
         ..Default::default()
     };
     eframe::run_native("Trix", opts, Box::new(|cc| Ok(Box::new(App::new(cc)))))

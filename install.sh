@@ -49,14 +49,17 @@ fi
 if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone --depth 1 "$REPO" "$DIR"; fi
 cargo build --release --manifest-path "$DIR/Cargo.toml"
 
-mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications"
+ICONS="$HOME/.local/share/icons/hicolor/256x256/apps"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$ICONS"
+cp "$DIR/assets/trix.png" "$ICONS/trix.png"
 ln -sf "$DIR/target/release/trix" "$HOME/.local/bin/trix"
 cat > "$HOME/.local/share/applications/trix.desktop" <<DESKTOP
 [Desktop Entry]
 Name=Trix
 Comment=Roblox launcher for Sober
 Exec=$HOME/.local/bin/trix
-Icon=applications-games
+Icon=trix
+StartupWMClass=trix
 Terminal=false
 Type=Application
 Categories=Game;
